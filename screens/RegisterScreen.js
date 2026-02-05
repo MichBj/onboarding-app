@@ -17,6 +17,10 @@ const validationSchema = Yup.object({
       if (!value) return true;
       return !(await checkEmailExists(value));
     }),
+  phone: Yup.string()
+    .required('El teléfono es obligatorio')
+    .matches(/^\d{7,15}$/, 'Teléfono inválido'),
+  address: Yup.string().required('La dirección es obligatoria').min(5, 'Mínimo 5 caracteres'),
   password: Yup.string()
     .required('La contraseña es obligatoria')
     .min(8, 'Mínimo 8 caracteres')
@@ -32,9 +36,11 @@ export default function RegisterScreen({ navigation }) {
   const firstErrorRef = useRef(null);
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [createdUser, setCreatedUser] = useState(null);
 
   const formik = useFormik({
-    initialValues: { name: '', email: '', password: '', confirm: '' },
+    initialValues: { name: '', email: '', phone: '', address: '', password: '', confirm: '' },
     validationSchema,
     validateOnBlur: true,
     validateOnChange: false,
@@ -42,7 +48,8 @@ export default function RegisterScreen({ navigation }) {
       setSubmitting(true);
       await new Promise((r) => setTimeout(r, 500));
       setSubmitting(false);
-      navigation.navigate('Login', { userName: values.name });
+      setCreatedUser(values);
+      setSuccess(true);
     },
   });
 
@@ -58,47 +65,113 @@ export default function RegisterScreen({ navigation }) {
   return (
     <View style={styles.outerContainer}>
       <View style={styles.formContainer}>
-        <Text style={{ fontSize: 14, color: '#4CAF50', marginBottom: 8 }}>Crear cuenta</Text>
-        <Text style={styles.title}>Inicia sesión</Text>
-        <Text style={styles.subtitle}>Accede a tu cuenta para gestionar recursos.</Text>
-        <Text style={styles.label}>Usuario</Text>
-        <TextInput
-          style={styles.input}
-          value={formik.values.name}
-          onChangeText={formik.handleChange('name')}
-          onBlur={formik.handleBlur('name')}
-          ref={formik.errors.name ? firstErrorRef : null}
-          accessibilityLabel="Usuario"
-          placeholder="admin"
-          returnKeyType="next"
-        />
-        {formik.errors.name && <Text style={styles.error}>❗ {formik.errors.name}</Text>}
+        {!success ? (
+          <>
+            <Text style={{ fontSize: 14, color: '#4CAF50', marginBottom: 8 }}>Crear cuenta</Text>
+            <Text style={styles.title}>Registro de usuario</Text>
+            <Text style={styles.subtitle}>Completa todos los campos para crear tu cuenta.</Text>
+            <Text style={styles.label}>Nombre</Text>
+            <TextInput
+              style={styles.input}
+              value={formik.values.name}
+              onChangeText={formik.handleChange('name')}
+              onBlur={formik.handleBlur('name')}
+              ref={formik.errors.name ? firstErrorRef : null}
+              accessibilityLabel="Nombre"
+              placeholder="Nombre completo"
+              returnKeyType="next"
+            />
+            {formik.errors.name && <Text style={styles.error}>❗ {formik.errors.name}</Text>}
 
-        <Text style={styles.label}>Contraseña</Text>
-        <View style={styles.passwordContainer}>
-          <TextInput
-            style={[styles.input, { flex: 1 }]}
-            value={formik.values.password}
-            onChangeText={formik.handleChange('password')}
-            onBlur={formik.handleBlur('password')}
-            secureTextEntry={!showPassword}
-            ref={formik.errors.password ? firstErrorRef : null}
-            accessibilityLabel="Contraseña"
-            placeholder="••••••••"
-            returnKeyType="done"
-          />
-          <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeButton}>
-            <Text style={{ color: '#888' }}>{showPassword ? '🙈' : '👁️'}</Text>
-          </TouchableOpacity>
-        </View>
-        {formik.errors.password && <Text style={styles.error}>❗ {formik.errors.password}</Text>}
+            <Text style={styles.label}>Correo electrónico</Text>
+            <TextInput
+              style={styles.input}
+              value={formik.values.email}
+              onChangeText={formik.handleChange('email')}
+              onBlur={formik.handleBlur('email')}
+              accessibilityLabel="Correo electrónico"
+              placeholder="correo@ejemplo.com"
+              keyboardType="email-address"
+              returnKeyType="next"
+            />
+            {formik.errors.email && <Text style={styles.error}>❗ {formik.errors.email}</Text>}
 
-        <TouchableOpacity
-          style={styles.submitButton}
-          onPress={formik.handleSubmit}
-        >
-          <Text style={styles.submitButtonText}>Registrar</Text>
-        </TouchableOpacity>
+            <Text style={styles.label}>Teléfono</Text>
+            <TextInput
+              style={styles.input}
+              value={formik.values.phone}
+              onChangeText={formik.handleChange('phone')}
+              onBlur={formik.handleBlur('phone')}
+              accessibilityLabel="Teléfono"
+              placeholder="Ej: 3001234567"
+              keyboardType="phone-pad"
+              returnKeyType="next"
+            />
+            {formik.errors.phone && <Text style={styles.error}>❗ {formik.errors.phone}</Text>}
+
+            <Text style={styles.label}>Dirección</Text>
+            <TextInput
+              style={styles.input}
+              value={formik.values.address}
+              onChangeText={formik.handleChange('address')}
+              onBlur={formik.handleBlur('address')}
+              accessibilityLabel="Dirección"
+              placeholder="Dirección de residencia"
+              returnKeyType="next"
+            />
+            {formik.errors.address && <Text style={styles.error}>❗ {formik.errors.address}</Text>}
+
+            <Text style={styles.label}>Contraseña</Text>
+            <View style={styles.passwordContainer}>
+              <TextInput
+                style={[styles.input, { flex: 1 }]}
+                value={formik.values.password}
+                onChangeText={formik.handleChange('password')}
+                onBlur={formik.handleBlur('password')}
+                secureTextEntry={!showPassword}
+                ref={formik.errors.password ? firstErrorRef : null}
+                accessibilityLabel="Contraseña"
+                placeholder="••••••••"
+                returnKeyType="done"
+              />
+              <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeButton}>
+                <Text style={{ color: '#888' }}>{showPassword ? '🙈' : '👁️'}</Text>
+              </TouchableOpacity>
+            </View>
+            {formik.errors.password && <Text style={styles.error}>❗ {formik.errors.password}</Text>}
+
+            <Text style={styles.label}>Confirmar contraseña</Text>
+            <TextInput
+              style={styles.input}
+              value={formik.values.confirm}
+              onChangeText={formik.handleChange('confirm')}
+              onBlur={formik.handleBlur('confirm')}
+              accessibilityLabel="Confirmar contraseña"
+              placeholder="Repite la contraseña"
+              secureTextEntry
+              returnKeyType="done"
+            />
+            {formik.errors.confirm && <Text style={styles.error}>❗ {formik.errors.confirm}</Text>}
+
+            <TouchableOpacity
+              style={styles.submitButton}
+              onPress={formik.handleSubmit}
+              disabled={submitting}
+            >
+              <Text style={styles.submitButtonText}>{submitting ? 'Registrando...' : 'Registrar'}</Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <View style={{ alignItems: 'center' }}>
+            <Text style={{ fontSize: 18, color: '#4CAF50', marginBottom: 16 }}>Usuario creado con éxito</Text>
+            <TouchableOpacity
+              style={styles.submitButton}
+              onPress={() => navigation.navigate('Login', { userName: createdUser.name, password: createdUser.password })}
+            >
+              <Text style={styles.submitButtonText}>Siguiente</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     </View>
   );
