@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { View, TextInput, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TextInput, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
+import { saveUser, getUsers } from '../helper/userdb';
 
 const checkEmailExists = async (email) => {
   await new Promise((r) => setTimeout(r, 500));
@@ -46,10 +47,22 @@ export default function RegisterScreen({ navigation }) {
     validateOnChange: false,
     onSubmit: async (values) => {
       setSubmitting(true);
-      await new Promise((r) => setTimeout(r, 500));
+      // Guardar usuario en la base de datos persistente
+      const userToSave = {
+        name: values.name,
+        email: values.email,
+        phone: values.phone,
+        address: values.address,
+        password: values.password
+      };
+      const ok = await saveUser(userToSave);
       setSubmitting(false);
-      setCreatedUser(values);
-      setSuccess(true);
+      if (ok) {
+        setCreatedUser(values);
+        setSuccess(true);
+      } else {
+        Alert.alert('Error', 'No se pudo guardar el usuario.');
+      }
     },
   });
 

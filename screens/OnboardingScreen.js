@@ -15,19 +15,29 @@ export default function OnboardingScreen({ navigation }) {
         <Text style={styles.title}>{steps[step].title}</Text>
         <Text style={styles.text}>{steps[step].text}</Text>
         <View style={styles.buttonRow}>
-          {step > 0 && (
-            <TouchableOpacity style={styles.button} onPress={() => setStep(step - 1)}>
-              <Text style={styles.buttonText}>Atrás</Text>
-            </TouchableOpacity>
-          )}
           {step < steps.length - 1 ? (
-            <TouchableOpacity style={styles.button} onPress={() => setStep(step + 1)}>
-              <Text style={styles.buttonText}>Siguiente</Text>
-            </TouchableOpacity>
+            <>
+              {step > 0 && (
+                <TouchableOpacity style={styles.button} onPress={() => setStep(step - 1)}>
+                  <Text style={styles.buttonText}>Atrás</Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity style={styles.button} onPress={() => setStep(step + 1)}>
+                <Text style={styles.buttonText}>Siguiente</Text>
+              </TouchableOpacity>
+            </>
           ) : (
-            <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Register')}>
-              <Text style={styles.buttonText}>Crear usuario</Text>
-            </TouchableOpacity>
+            <View style={styles.buttonGroup}>
+              <TouchableOpacity style={styles.button} onPress={() => setStep(step - 1)}>
+                <Text style={styles.buttonText}>Atrás</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Register')}>
+                <Text style={styles.buttonText}>Crear usuario</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Login')}>
+                <Text style={styles.buttonText}>Iniciar sesión</Text>
+              </TouchableOpacity>
+            </View>
           )}
         </View>
       </View>
@@ -68,9 +78,16 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   buttonRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
+    width: '100%',
+    alignItems: 'center',
     marginBottom: 12,
+  },
+  buttonGroup: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    gap: 8,
+    paddingHorizontal: 0,
   },
   button: {
     backgroundColor: '#2563eb',

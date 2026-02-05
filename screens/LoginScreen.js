@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 
 export default function LoginScreen({ navigation, route }) {
-  const [user, setUser] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
   const userNameFromRegister = route?.params?.userName || '';
+  const passwordFromRegister = route?.params?.password || '';
+  const [user, setUser] = useState(userNameFromRegister);
+  const [password, setPassword] = useState(passwordFromRegister);
+  const [error, setError] = useState('');
 
   return (
     <View style={styles.container}>
@@ -31,10 +32,14 @@ export default function LoginScreen({ navigation, route }) {
       <TouchableOpacity
         style={styles.button}
         onPress={() => {
-          if (user && password) {
+          if (!user || !password) {
+            setError('Completa ambos campos');
+            return;
+          }
+          if (user === userNameFromRegister && password === passwordFromRegister) {
             navigation.navigate('WelcomeUser', { userName: user });
           } else {
-            setError('Completa ambos campos');
+            setError('Credenciales incorrectas');
           }
         }}
       >
